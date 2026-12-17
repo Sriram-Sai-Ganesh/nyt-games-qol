@@ -1,0 +1,41 @@
+[data-qol-mark] {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+#qol-menu {
+  position: fixed;
+  z-index: 9999;
+  padding: 5px;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  font-family: nyt-franklin, Arial, sans-serif;
+  cursor: pointer;
+}
+
+#qol-menu div {
+  padding: 6px 12px;
+  color: #333;
+}
+
+#qol-menu div:hover {
+  background: #f0f0f0;
+}
+
+#qol-menu .clear {
+  color: #b00;
+}
+
+#qol-history {
+  margin-bottom: 16px;
+  padding: 4px;
+  font: 12px nyt-franklin, Arial, sans-serif;
+  color: #555;
+  white-space: pre;
+  text-align: center;
+}

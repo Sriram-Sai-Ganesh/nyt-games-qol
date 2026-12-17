@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "NYT Games QoL",
+  "version": "0.1.0",
+  "description": "Quality-of-life helpers for NYT games.",
+  "content_scripts": [
+    {
+      "matches": ["https://www.nytimes.com/games/connections*"],
+      "js": ["connections.js"],
+      "css": ["connections.css"]
+    }
+  ]
+}

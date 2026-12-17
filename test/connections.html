@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!-- Fake Connections board for connections.js. Run test/run.sh; it prints PASS or the failed checks. -->
+<div class="Mistakes-module_mistakesWrapper__abc"></div>
+<div id="board"></div>
+<div data-testid="connection-toast"></div>
+<button data-testid="submit-btn">Submit</button>
+<script src="../connections.js"></script>
+<script>
+  const board = document.getElementById("board");
+  for (const word of "A B C D E F G H".split(" ")) {
+    board.insertAdjacentHTML("beforeend", `<label data-testid="card-label" data-flip-id="${word}">${word}</label>`);
+  }
+  const tile = (word) => board.querySelector(`[data-flip-id="${word}"]`);
+  const failures = [];
+  const check = (ok, name) => ok || failures.push(name);
+  const menuItem = (text) => [...document.querySelectorAll("#qol-menu div")].find((item) => item.textContent === text);
+  const rightClick = (word) => tile(word).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+
+  // Color marks toggle on and off.
+  rightClick("A");
+  check(document.querySelectorAll("#qol-menu div").length === 5, "menu has 4 colors and clear");
+  menuItem("Mark Yellow").click();
+  check(tile("A").querySelector('[data-qol-mark="yellow"]'), "yellow mark added");
+  check(!document.getElementById("qol-menu"), "menu closes after a click");
+  rightClick("A");
+  menuItem("Mark Yellow").click();
+  check(!tile("A").querySelector('[data-qol-mark="yellow"]'), "second click removes yellow mark");
+  rightClick("A"); menuItem("Mark Green").click();
+  rightClick("A"); menuItem("Mark Blue").click();
+  rightClick("A"); menuItem("Clear marks").click();
+  check(!tile("A").querySelector("[data-qol-mark]"), "clear removes all marks");
+
+  // The game clears the selection on submit; on a correct guess it removes the four tiles.
+  let correct = false;
+  document.querySelector('[data-testid="submit-btn"]').addEventListener("click", () => {
+    const selected = board.querySelectorAll(".Card-module_selected__x");
+    selected.forEach((t) => (correct ? t.remove() : t.classList.remove("Card-module_selected__x")));
+  });
+  const submit = (words, toast) => {
+    words.split(" ").forEach((word) => tile(word).classList.add("Card-module_selected__x"));
+    document.querySelector('[data-testid="submit-btn"]').click();
+    document.querySelector('[data-testid="connection-toast"]').textContent = toast;
+    setTimeout(() => (document.querySelector('[data-testid="connection-toast"]').textContent = ""), 1000);
+  };
+  submit("A B C D", "One away...");
+  setTimeout(() => submit("A B C E", ""), 4000);
+  setTimeout(() => { correct = true; submit("E F G H", ""); }, 8000);
+  setTimeout(() => {
+    const lines = [...document.querySelectorAll("#qol-history div")].map((line) => line.textContent);
+    check(JSON.stringify(lines) === JSON.stringify(["1️⃣ A B C D", "   A B C E"]), `history is ${JSON.stringify(lines)}`);
+    document.body.insertAdjacentHTML("beforeend", `<pre id="result">${failures.length ? "FAIL: " + failures.join("; ") : "PASS"}</pre>`);
+  }, 12000);
+</script>
