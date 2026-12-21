@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!-- Fake Wordle board for wordle.js. Run test/run.sh; it prints PASS or the failed checks. -->
+<div id="board"></div>
+<!-- A tile outside the board, like a help-dialog example; it must not count as a guess. -->
+<div data-testid="tile" data-state="absent">s</div>
+<script src="../wordle.js"></script>
+<script>
+  const board = document.getElementById("board");
+  for (let r = 0; r < 2; r++) {
+    board.insertAdjacentHTML("beforeend", `<div class="Row-module_row__x">${'<div><div data-testid="tile" data-state="empty"></div></div>'.repeat(5)}</div>`);
+  }
+  const tile = (row, spot) => board.querySelectorAll(".Row-module_row__x")[row].querySelectorAll('[data-testid="tile"]')[spot];
+  const set = (row, spot, letter, state) => {
+    tile(row, spot).textContent = letter;
+    tile(row, spot).dataset.state = state;
+  };
+  const failures = [];
+  const expect = (spot, want, name) => {
+    const got = tile(1, spot).dataset.qolRuledOut;
+    if (got !== want) failures.push(`${name}: got "${got}", want "${want}"`);
+  };
+  const settle = () => new Promise((resolve) => setTimeout(resolve));
+
+  (async () => {
+    // First guess ERANE: E gray, R yellow, A green, N gray, E yellow.
+    [["e", "absent"], ["r", "present"], ["a", "correct"], ["n", "absent"], ["e", "present"]].forEach(([letter, state], spot) => set(0, spot, letter, state));
+    // Second guess typed so far: E R X N S.
+    "erxns".split("").forEach((letter, spot) => set(1, spot, letter, "tbd"));
+    await settle();
+    expect(0, "spot", "gray E is in the word, so only ruled out in that spot");
+    expect(1, "spot", "R was yellow in this spot");
+    expect(2, "spot", "another letter is green in this spot");
+    expect(3, "word", "gray N is not in the word");
+    expect(4, "", "S is not ruled out by the board");
+    set(1, 4, "e", "tbd");
+    set(1, 2, "a", "tbd");
+    await settle();
+    expect(4, "spot", "E was yellow in this spot");
+    expect(2, "", "the green letter in its own spot");
+    set(1, 4, "", "empty");
+    await settle();
+    expect(4, "", "deleted letter loses its outline");
+
+    // The game's on-screen backspace key deletes the last typed letter.
+    document.body.insertAdjacentHTML("beforeend", '<button data-key="←"></button>');
+    document.querySelector('[data-key="←"]').addEventListener("click", () => {
+      const typed = [...board.querySelectorAll('[data-state="tbd"]')].pop();
+      if (typed) Object.assign(typed, { textContent: "" }).dataset.state = "empty";
+    });
+    for (const modifier of ["metaKey", "ctrlKey"]) {
+      "abcd".split("").forEach((letter, spot) => set(1, spot, letter, "tbd"));
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Backspace", [modifier]: true }));
+      if (board.querySelector('[data-state="tbd"]')) failures.push(`${modifier}+Backspace leaves letters`);
+    }
+    document.body.insertAdjacentHTML("beforeend", `<pre id="result">${failures.length ? "FAIL: " + failures.join("; ") : "PASS"}</pre>`);
+  })();
+</script>
