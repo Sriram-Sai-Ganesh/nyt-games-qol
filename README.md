@@ -11,6 +11,7 @@ Quality-of-life helpers for NYT games, packaged as one Chromium extension.
 
 - A typed letter gets a red border if earlier guesses showed it is not in the word.
 - A typed letter gets a yellow border if earlier guesses showed it is not in that spot: it was yellow or gray there, or another letter is green there.
+- Cmd+Backspace (macOS) or Ctrl+Backspace (Windows) deletes the whole typed word.
 
 ## Install
 

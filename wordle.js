@@ -1,4 +1,4 @@
-// Wordle: outline typed letters that earlier guesses already ruled out.
+// Wordle: outline typed letters that earlier guesses already ruled out, and delete the typed word with Cmd/Ctrl+Backspace.
 // Red: the letter is not in the word. Yellow: the letter is not in this spot.
 
 const ROW = '[class*="Row-module_row"]';
@@ -38,4 +38,12 @@ new MutationObserver(outlineRuledOutLetters).observe(document.body, {
   childList: true,
   characterData: true,
   attributeFilter: ["data-state"],
+});
+
+// Cmd+Backspace (macOS) or Ctrl+Backspace (Windows) deletes the typed word; the game ignores these keys itself.
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Backspace" || !(event.metaKey || event.ctrlKey)) return;
+  const backspace = document.querySelector('button[data-key="←"]');
+  // Five presses clear a full row; presses on an empty row do nothing.
+  for (let i = 0; i < 5; i++) backspace?.click();
 });

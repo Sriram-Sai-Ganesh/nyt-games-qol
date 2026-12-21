@@ -40,6 +40,18 @@
     set(1, 4, "", "empty");
     await settle();
     expect(4, "", "deleted letter loses its outline");
+
+    // The game's on-screen backspace key deletes the last typed letter.
+    document.body.insertAdjacentHTML("beforeend", '<button data-key="←"></button>');
+    document.querySelector('[data-key="←"]').addEventListener("click", () => {
+      const typed = [...board.querySelectorAll('[data-state="tbd"]')].pop();
+      if (typed) Object.assign(typed, { textContent: "" }).dataset.state = "empty";
+    });
+    for (const modifier of ["metaKey", "ctrlKey"]) {
+      "abcd".split("").forEach((letter, spot) => set(1, spot, letter, "tbd"));
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Backspace", [modifier]: true }));
+      if (board.querySelector('[data-state="tbd"]')) failures.push(`${modifier}+Backspace leaves letters`);
+    }
     document.body.insertAdjacentHTML("beforeend", `<pre id="result">${failures.length ? "FAIL: " + failures.join("; ") : "PASS"}</pre>`);
   })();
 </script>
