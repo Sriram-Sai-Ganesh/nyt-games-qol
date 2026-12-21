@@ -41,7 +41,11 @@ document.addEventListener("contextmenu", (event) => {
     menu.append(item);
     return item;
   };
-  for (const name in MARKS) addItem(`Mark ${name[0].toUpperCase()}${name.slice(1)}`, () => toggleMark(tile, name));
+  for (const name in MARKS) {
+    const item = addItem(`Mark ${name[0].toUpperCase()}${name.slice(1)}`, () => toggleMark(tile, name));
+    item.className = "color";
+    item.style.setProperty("--dot", MARKS[name].color);
+  }
   addItem("Clear marks", () => tile.querySelectorAll("[data-qol-mark]").forEach((mark) => mark.remove())).className = "clear";
   document.body.append(menu);
 });

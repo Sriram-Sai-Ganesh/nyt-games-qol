@@ -27,6 +27,17 @@
   background: #f0f0f0;
 }
 
+#qol-menu .color::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--dot);
+  vertical-align: middle;
+}
+
 #qol-menu .clear {
   color: #b00;
 }
